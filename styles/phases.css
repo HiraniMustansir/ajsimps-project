@@ -1,0 +1,798 @@
+/* ============================================================
+   Stillpoint — phases.css
+   Per-phase visual treatment.
+   ============================================================ */
+
+.phase-header {
+  max-width: 720px;
+  margin-bottom: 24px;
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+
+.phase-login {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Translucent glass card centred against the photo. */
+.login-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(32px, 4vw, 48px);
+  background: rgba(12, 17, 28, 0.66);
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(28px) saturate(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(1.1);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-3);
+  margin: clamp(20px, 4vw, 56px);
+}
+.brand--center {
+  align-self: flex-start;
+  margin-bottom: var(--space-3);
+}
+.login-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.8vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  margin: 0;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 96, 'SOFT' 80, 'wght' 400;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.login-title em {
+  font-style: italic;
+  font-variation-settings: 'opsz' 96, 'SOFT' 100, 'wght' 360;
+  color: var(--accent-2);
+}
+.login-card .lede {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--ink-soft);
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.login-field > span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+.login-field > span em {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+  margin-left: 4px;
+}
+.login-field input {
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: 16px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  outline: none;
+  transition:
+    border-color 200ms var(--easing-ui),
+    background 200ms var(--easing-ui),
+    box-shadow 200ms var(--easing-ui);
+}
+.login-field input:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+.login-field input::placeholder { color: var(--ink-faint); }
+
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.login-actions .primary { width: 100%; }
+.login-actions .ghost { width: 100%; }
+
+.login-foot {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   BREATHING
+   ============================================================ */
+
+.phase-breathing {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  /* Stack readout, bubble, actions vertically with a comfortable gap so
+     the bubble's max scale (1.2x) never reaches into the text above. */
+  gap: clamp(18px, 3vh, 36px);
+  /* `.phase` is already position:absolute. Add isolation so the inner
+     .hero-media (z-index:-1) is contained within this phase's stacking
+     context and doesn't escape to the page background. */
+  isolation: isolate;
+}
+
+/* The breathing phase reuses the same .hero-media component as IDLE
+   and LOGIN: photo + vignette + cursor halo + particle canvas. The
+   .breath-media modifier swaps in a much heavier dark wash so the
+   bubble stays the unmistakable focal point. */
+.breath-media .breath-vignette {
+  /* Override the IDLE vignette with a near-blackout. Photo is just a
+     hint of textural depth — never a focal element during a session. */
+  background:
+    /* Center darkening — keeps the bubble area especially dim so the
+       SVG glow reads cleanly against a calm field. */
+    radial-gradient(
+      70% 60% at 50% 50%,
+      rgba(6, 8, 16, 0.85) 0%,
+      rgba(6, 8, 16, 0.70) 60%,
+      rgba(6, 8, 16, 0.78) 100%
+    ),
+    /* Edge fade for the seam into surrounding ambient. */
+    linear-gradient(
+      180deg,
+      rgba(6, 8, 16, 0.65) 0%,
+      rgba(6, 8, 16, 0.55) 50%,
+      rgba(6, 8, 16, 0.85) 100%
+    );
+}
+
+.breath-stage {
+  position: relative;
+  /* Reserve the inhale headroom by sizing the square against vh as well
+     as vmin, then capping. The bubble has the whole square to itself. */
+  width: min(60vmin, 60vh, 540px);
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+}
+
+.breath-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A single soft breathing bubble. Fill comes from the #breath-grad
+   radial gradient defined in the SVG. Scales up on inhale, down on
+   exhale; the cue text and progress bar handle everything else. */
+.breath-bubble {
+  fill: url(#breath-grad);
+  opacity: 0.85;
+  /* IMPORTANT: SVG elements default to `transform-box: view-box`, which
+     makes `transform-origin: center` resolve to the centre of the SVG
+     viewport in user-coordinates — i.e. (100, 100) for our viewBox of
+     (-100, -100, 200, 200). That's the bottom-right corner of the box,
+     so any scale would drift the circle toward bottom-right (on exhale)
+     or top-left (on inhale). Switching to `fill-box` makes the origin
+     refer to the circle's own bounding box, so it scales in place. */
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition:
+    transform var(--breath-duration) var(--breath-easing),
+    opacity   var(--breath-duration) var(--breath-easing);
+  /* Glow is provided by the SVG <filter id="breath-glow"> attached to
+     the circle itself — see index.html. CSS `filter: drop-shadow` was
+     removed because its default filter region (~110% of the bbox)
+     clipped the wide blur to a visible square around the bubble. */
+}
+.breath-stage[data-breath-phase="inhale"] .breath-bubble { transform: scale(1.2);  opacity: 1;    }
+.breath-stage[data-breath-phase="hold"]   .breath-bubble { transform: scale(1.2);  opacity: 0.95; }
+.breath-stage[data-breath-phase="exhale"] .breath-bubble { transform: scale(0.7);  opacity: 0.7;  }
+.breath-stage[data-breath-phase="rest"]   .breath-bubble { transform: scale(0.75); opacity: 0.55; }
+
+.breath-readout {
+  /* Normal flow above the bubble — the phase column's gap handles spacing. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.breath-cue {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 56px);
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144, 'SOFT' 90, 'wght' 380;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  line-height: 1;
+}
+.breath-sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--type-body);
+  letter-spacing: 0.04em;
+  font-style: italic;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 32, 'SOFT' 100, 'wght' 320;
+}
+.breath-cycle {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+.breath-progress {
+  width: 140px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.breath-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.breath-actions {
+  /* Normal flow below the bubble — the phase column's gap handles spacing. */
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* Reduced motion: collapse the scale animation; keep cue text & progress. */
+body[data-reduced-motion="true"] .breath-bubble {
+  transform: scale(0.85) !important;
+  transition: opacity var(--breath-duration) var(--easing-ui) !important;
+  animation: breath-fade var(--breath-duration) var(--easing-ui) infinite alternate;
+}
+@keyframes breath-fade {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+/* ============================================================
+   MOOD CAPTURE
+   ============================================================ */
+
+.phase-mood { gap: 0; min-height: 0; }
+.phase-mood .phase-header { flex: 0 0 auto; }
+
+.mood-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 40px);
+  flex: 1 1 0;
+  align-items: center;
+  justify-items: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mood-grid {
+  position: relative;
+  /* Square that always fits both axes:
+     - up to 100% of column width
+     - up to a height budget = viewport - header & padding */
+  width: min(100%, 720px, calc(100vh - 260px));
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--stroke-2);
+  background:
+    var(--picker-field, none),
+    linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.2));
+  background-blend-mode: screen, normal;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.04),
+    0 30px 80px -40px rgba(0,0,0,0.7);
+}
+.mood-grid:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.04),
+    0 0 0 2px var(--accent),
+    0 30px 80px -40px rgba(0,0,0,0.7);
+}
+
+@media (max-width: 860px) {
+  .phase-mood { overflow-y: auto; }
+  .mood-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+  }
+  .mood-grid {
+    width: min(100%, 78vmin);
+  }
+}
+
+.mood-axes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.7);
+}
+.axis {
+  position: absolute;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+.axis-y.top    { top: 14px; left: 50%; transform: translateX(-50%); }
+.axis-y.bottom { bottom: 14px; left: 50%; transform: translateX(-50%); }
+.axis-x.left   { left: 14px;  top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: left center; }
+.axis-x.right  { right: 14px; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: right center; }
+.axis-line {
+  position: absolute;
+  background: rgba(255,255,255,0.18);
+}
+.axis-line--h { left: 0; right: 0; top: 50%; height: 1px; }
+.axis-line--v { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+.mood-quadrants {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 12px rgba(0,0,0,0.55);
+}
+.quad {
+  position: absolute;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.quad-tl { top: 38px; left: 18%;  }
+.quad-tr { top: 38px; right: 18%; }
+.quad-bl { bottom: 38px; left: 18%;  }
+.quad-br { bottom: 38px; right: 18%; }
+
+.mood-marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  pointer-events: none;
+  transition: transform 80ms var(--easing-ui);
+}
+.mood-marker:active { cursor: grabbing; }
+.mood-marker-dot {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), hsl(var(--mood-hue) 65% 70%) 65%, hsl(var(--mood-hue) 50% 40%) 100%);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.5),
+    0 0 28px 4px hsl(var(--mood-hue) var(--mood-sat) var(--mood-light) / 0.85);
+  transition: box-shadow 200ms var(--easing-ui), background 200ms var(--easing-ui);
+}
+.mood-marker-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.6);
+  animation: marker-pulse 2400ms ease-in-out infinite;
+}
+@keyframes marker-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.5; }
+  50%      { transform: scale(1.4); opacity: 0.05; }
+}
+
+.mood-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+}
+.mood-quadrant-label {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.mood-coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+.mood-coords > div {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.mood-coords dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-mute);
+  margin: 0 0 4px;
+}
+.mood-coords dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   JOURNAL
+   ============================================================ */
+
+.phase-journal { justify-content: center; }
+.journal-card {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.journal-text {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  font: inherit;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.65;
+  resize: vertical;
+  min-height: 220px;
+  transition: border-color 200ms var(--easing-ui), background 200ms var(--easing-ui);
+}
+.journal-text:focus {
+  outline: none;
+  border-color: var(--stroke-2);
+  background: var(--surface-2);
+}
+.journal-text::placeholder { color: var(--ink-faint); }
+
+.journal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.counter {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms var(--easing-ui);
+}
+.counter--soft-over {
+  color: var(--danger);
+}
+
+/* ============================================================
+   SUMMARY
+   ============================================================ */
+
+.phase-summary { overflow: auto; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: clamp(18px, 3vw, 40px);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 920px) {
+  .summary-grid { grid-template-columns: 1fr; }
+}
+
+.summary-plot-card {
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 3vw, 36px);
+  backdrop-filter: blur(12px);
+}
+.summary-plot-header {
+  margin-bottom: 18px;
+}
+.summary-plot-header h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.summary-plot-header p {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 13px;
+}
+
+.scatter-host {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.scatter {
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+}
+
+/* SVG scatter styling */
+.scatter-frame {
+  fill: rgba(255,255,255,0.025);
+  stroke: var(--stroke);
+  stroke-width: 1;
+}
+.scatter-axis {
+  stroke: rgba(255,255,255,0.12);
+  stroke-dasharray: 2 4;
+}
+.scatter-quad {
+  fill: var(--ink-mute);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: inherit;
+}
+.scatter-axislabel {
+  fill: var(--ink-faint);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: inherit;
+}
+.scatter-trail {
+  fill: none;
+  stroke: rgba(255,255,255,0.35);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 4 6;
+  animation: trail-draw 1400ms ease-out both;
+}
+@keyframes trail-draw {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.scatter-point-current {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  fill: none;
+  animation: current-pulse 2400ms ease-in-out infinite;
+}
+@keyframes current-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50%      { transform: scale(1.35); opacity: 0.2; }
+}
+.scatter-point-current { transform-origin: center; transform-box: fill-box; }
+.scatter-empty {
+  fill: var(--ink-mute);
+  font-style: italic;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.summary-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.streak-card,
+.affirmation-card {
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+}
+.streak-card { text-align: left; }
+.streak-card .eyebrow { margin-bottom: 12px; }
+.streak-number {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.streak-label {
+  margin: 6px 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+.affirmation-card p:last-child {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ---------- Summary main column (scatter + insights + heatmap) ---------- */
+
+.summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 22px);
+}
+
+/* ---------- Insights ---------- */
+
+.insights-card,
+.heatmap-card {
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 3vw, 32px);
+  backdrop-filter: blur(12px);
+}
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.insight {
+  padding: 16px 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.insight .eyebrow { margin: 0 0 4px; }
+.insight-value {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.insight-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-mute);
+  line-height: 1.4;
+}
+.insights-empty {
+  margin: 0;
+  color: var(--ink-mute);
+  font-style: italic;
+}
+
+/* ---------- 28-day heatmap ---------- */
+
+.heat-strip {
+  display: grid;
+  grid-template-columns: repeat(28, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+  .heat-strip { grid-template-columns: repeat(14, 1fr); }
+}
+.heat-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  transition: transform 160ms var(--easing-ui), box-shadow 160ms var(--easing-ui);
+}
+.heat-cell--filled {
+  border-color: rgba(255,255,255,0.18);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset;
+}
+.heat-cell--filled:hover {
+  transform: scale(1.15);
+  z-index: 1;
+}
+.heat-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+}
+
+/* ---------- Mood tags ---------- */
+
+.mood-tags-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--stroke);
+}
+.mood-tags-label {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.mood-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mood-tag {
+  padding: 6px 12px;
+  font-size: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 180ms var(--easing-ui), border-color 180ms var(--easing-ui), color 180ms var(--easing-ui);
+}
+.mood-tag:hover { color: var(--ink); border-color: var(--stroke-2); }
+.mood-tag--on {
+  background: hsl(var(--mood-hue) var(--mood-sat) calc(var(--mood-light) * 0.55));
+  border-color: hsl(var(--mood-hue) var(--mood-sat) var(--mood-light));
+  color: #fff;
+}

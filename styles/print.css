@@ -1,0 +1,67 @@
+/* ============================================================
+   Stillpoint — print.css
+   Loaded with media="print" so it never affects screen layout.
+   ============================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 18mm;
+}
+
+/* Hide everything except the print frame. */
+body * { visibility: hidden; }
+#print-frame, #print-frame * { visibility: visible; }
+
+#print-frame {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: #fff;
+  color: #111;
+  padding: 0;
+  font-family: 'Inter', 'Helvetica', sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+#print-frame h1 {
+  margin: 0 0 6mm;
+  font-size: 22pt;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid #222;
+  padding-bottom: 4mm;
+}
+
+#print-frame .print-meta {
+  margin: 0 0 6mm;
+  color: #555;
+  font-size: 10pt;
+}
+
+#print-frame .print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+#print-frame .print-table th,
+#print-frame .print-table td {
+  border-bottom: 1px solid #ddd;
+  padding: 2mm 3mm;
+  text-align: left;
+  vertical-align: top;
+}
+#print-frame .print-table th {
+  background: #f3f3f3;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 9pt;
+}
+#print-frame .print-table td:nth-child(3),
+#print-frame .print-table td:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+  width: 12mm;
+}

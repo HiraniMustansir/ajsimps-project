@@ -1,0 +1,1569 @@
+/* ============================================================
+   Stillpoint — main.css
+   Theme tokens, layout primitives, ambient field, global UI.
+   ============================================================ */
+
+:root {
+  /* Reactive variables driven by JS. The ambient layer reads these. */
+  --mood-hue: 180;
+  --mood-sat: 35%;
+  --mood-light: 50%;
+
+  --breath-scale: 0.45;
+  --breath-duration: 4000ms;
+  --breath-easing: cubic-bezier(.32,.04,.18,1);
+
+  /* Default (midnight) palette — overridden per theme below. */
+  --bg-deep:    #060810;
+  --bg-near:    #0c111c;
+  --surface:    rgba(255, 255, 255, 0.04);
+  --surface-2:  rgba(255, 255, 255, 0.07);
+  --stroke:     rgba(255, 255, 255, 0.10);
+  --stroke-2:   rgba(255, 255, 255, 0.18);
+  --ink:        #f3f5fb;
+  --ink-soft:   rgba(243, 245, 251, 0.72);
+  --ink-mute:   rgba(243, 245, 251, 0.48);
+  --ink-faint:  rgba(243, 245, 251, 0.28);
+  --accent:     #94f0d3;  /* primary mint, ~165° */
+  --accent-2:   #c8b4f2;  /* secondary soft lavender, ~256° — harmonises
+                              with the purple ambient orb (hue 280) and
+                              provides an editorial complement to mint */
+  --danger:     #ff8088;
+  --ambient-orb-1: 200;  /* hue */
+  --ambient-orb-2: 280;
+  --ambient-orb-3: 160;
+
+  --radius-sm: 10px;
+  --radius:    16px;
+  --radius-lg: 26px;
+  --radius-xl: 36px;
+
+  --easing-ui: cubic-bezier(.4, .0, .2, 1);
+  --easing-soft: cubic-bezier(.22, 1, .36, 1);
+
+  /* Type stack ----------------------------------------------------------
+     Display: Fraunces — modern variable serif with optical-size and SOFT
+     axes; we lean SOFT 100 for warmth and opsz 144 at hero sizes.
+     Body: Inter — variable, dense, excellent legibility on dark.       */
+  --font-display: 'Fraunces', 'Newsreader', 'EB Garamond', Georgia, serif;
+  --font-body:    'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Modular type scale (1.25 minor third). Fluid via clamp where needed. */
+  --type-eyebrow:  12px;
+  --type-body-sm:  13px;
+  --type-body:     15px;
+  --type-body-lg:  17px;
+  --type-h4:       clamp(18px, 1.4vw, 22px);
+  --type-h3:       clamp(22px, 2vw, 30px);
+  --type-h2:       clamp(30px, 3.4vw, 48px);
+  --type-h1:       clamp(40px, 6vw, 84px);
+
+  /* Spacing scale (8-pt + editorial). */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-7:  48px;
+  --space-8:  64px;
+  --space-9:  96px;
+  --space-10: 144px;
+
+  /* Elevation. */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 6px rgba(0,0,0,0.18);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25);
+  --shadow-3: 0 24px 60px rgba(0,0,0,0.5),  0 8px 20px rgba(0,0,0,0.3);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-feature-settings: 'ss01', 'cv02', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-ligatures: common-ligatures contextual;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+/* ---------- Ambient HSL field
+   Reads --mood-hue/sat/light. Two layered radial gradients give a soft
+   bilinear-feeling field without colour banding. ---------- */
+.ambient {
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  background:
+    radial-gradient(60vmax 60vmax at 30% 25%,
+      hsl(var(--mood-hue) calc(var(--mood-sat) * 0.9) calc(var(--mood-light) * 0.7) / 0.55),
+      transparent 70%),
+    radial-gradient(70vmax 70vmax at 75% 80%,
+      hsl(calc(var(--mood-hue) + 30) var(--mood-sat) calc(var(--mood-light) * 0.55) / 0.42),
+      transparent 65%),
+    radial-gradient(120vmax 120vmax at 50% 50%, var(--bg-near), var(--bg-deep) 60%);
+  transition:
+    background 1200ms var(--easing-soft);
+  filter: saturate(1.1);
+}
+
+/* Subtle film grain to defeat any residual gradient banding. */
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Stage / phase wrapper ---------- */
+
+.stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: stretch;
+  overflow: hidden;
+}
+
+.phase {
+  position: absolute;
+  inset: 0;
+  padding: clamp(20px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  animation: fade-up 520ms var(--easing-soft) both;
+}
+.phase[hidden] { display: none; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Typography primitives ----------
+   Display headings use Fraunces (variable serif) with optical-size and
+   SOFT axes tuned for editorial warmth. Body uses Inter. The same
+   primitives are used across every screen for consistency. */
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-mute);
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--type-h2);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-3);
+  font-weight: 400;
+  color: var(--ink);
+  font-variation-settings: 'opsz' 96, 'SOFT' 60, 'wght' 420;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-size: var(--type-h1);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  margin: 0 0 var(--space-5);
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144, 'SOFT' 80, 'wght' 380;
+  text-wrap: balance;
+}
+
+.lede {
+  font-family: var(--font-body);
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0 0 var(--space-6);
+  max-width: 52ch;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 12px 22px;
+  background: transparent;
+  color: var(--ink);
+  transition:
+    transform 180ms var(--easing-ui),
+    background 180ms var(--easing-ui),
+    border-color 180ms var(--easing-ui),
+    box-shadow 220ms var(--easing-ui);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Primary button. The hover state runs a pointer-tracked spotlight over
+   the surface — see js: pointer move sets --mx/--my (0..100%). */
+.primary {
+  position: relative;
+  isolation: isolate;
+  background: var(--ink);
+  color: #0a0d14;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  padding: 16px 28px;
+  font-size: var(--type-body);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 8px 28px -12px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+.primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120px 80px at var(--mx, 50%) var(--my, 50%),
+      rgba(148, 240, 211, 0.45),
+      transparent 60%
+    );
+  opacity: 0;
+  transition: opacity 220ms var(--easing-ui);
+  z-index: -1;
+}
+.primary:hover { transform: translateY(-1px); }
+.primary:hover::before { opacity: 1; }
+.primary:active { transform: translateY(0); }
+
+.ghost {
+  background: var(--surface);
+  border-color: var(--stroke);
+  color: var(--ink-soft);
+  backdrop-filter: blur(6px);
+}
+.ghost:hover {
+  background: var(--surface-2);
+  border-color: var(--stroke-2);
+  color: var(--ink);
+}
+.ghost-sm { padding: 8px 16px; font-size: 13px; }
+
+.icon-button {
+  width: 36px; height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+}
+.icon-button:hover { background: var(--surface-2); }
+
+/* ---------- Brand ---------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0; /* idle-viewport is now space-between, brand pins top */
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, hsl(var(--mood-hue) 65% 70%), hsl(var(--mood-hue) 50% 35%));
+  box-shadow: 0 0 22px -2px hsl(var(--mood-hue) 60% 50% / 0.6);
+}
+.brand-name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Hero copy needs a touch of shadow over the photo. */
+.idle-viewport .display,
+.idle-viewport .lede,
+.idle-viewport .eyebrow {
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+.idle-viewport .lede {
+  color: rgba(243, 245, 251, 0.86);
+  max-width: 56ch;
+}
+.idle-viewport .eyebrow {
+  color: var(--accent-2);
+  letter-spacing: 0.32em;
+  font-size: 11px;
+}
+
+/* ---------- IDLE ---------- */
+
+/* The IDLE phase becomes its own scroll container so the hero stays
+   above the fold and the About section lives below it. */
+.phase-idle {
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+.phase-idle::-webkit-scrollbar { width: 8px; }
+.phase-idle::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+}
+.phase-idle::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+.idle-viewport {
+  position: relative;
+  min-height: 100%;
+  padding: clamp(28px, 5vw, 80px);
+  display: flex;
+  flex-direction: column;
+  /* New, more cinematic spacing rhythm — content breathes against the
+     full-bleed photo, with the brand pinned top-left and copy bottom-left. */
+  justify-content: space-between;
+  isolation: isolate;
+}
+
+/* ---------- Hero media ----------
+   Full-bleed photographic background that sits behind the idle copy.
+   A slow Ken Burns zoom keeps the still alive without distracting. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* Feather the bottom edge so the photo+vignette dissolve into the
+     ambient page background (which the about section also shows),
+     instead of cutting at a hard seam. The mask applies to the
+     container so photo and vignette fade together as one unit. */
+  -webkit-mask-image: linear-gradient(
+    180deg, black 0%, black 88%, transparent 100%
+  );
+          mask-image: linear-gradient(
+    180deg, black 0%, black 88%, transparent 100%
+  );
+}
+.hero-photo {
+  position: absolute;
+  inset: -4%;            /* room for the zoom not to expose edges */
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 35%;
+  /* Slow zoom + drift — a 32-second cycle that feels like breathing.
+     Uses `transform` so the standalone `translate` below stacks. */
+  animation: hero-ken-burns 32s var(--easing-soft) infinite alternate;
+  filter: saturate(0.9) contrast(1.02) brightness(0.9);
+  /* Scroll-driven lift — uses the independent `translate` property so
+     it composes with the animation's `transform` (no override). */
+  translate: 0 calc(var(--scroll-progress, 0) * -40px);
+  transition: translate 320ms var(--easing-soft);
+  will-change: transform, translate, filter;
+}
+@keyframes hero-ken-burns {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-2%, -1%, 0) scale(1.08); }
+}
+
+/* Layered vignette: bottom-up gradient + radial corners. The hero photo
+   has lots of natural drama, so we use a restrained vignette — not a
+   heavy mask. Readability is set by the bottom 60% being darker. */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* dark wash at bottom for headline readability */
+    linear-gradient(
+      180deg,
+      rgba(6, 8, 16, 0.15)   0%,
+      rgba(6, 8, 16, 0.30)  35%,
+      rgba(6, 8, 16, 0.78)  85%,
+      rgba(6, 8, 16, 0.92) 100%
+    ),
+    /* gentle corner darkening */
+    radial-gradient(
+      120% 80% at 50% 30%,
+      transparent 50%,
+      rgba(6, 8, 16, 0.5) 100%
+    );
+}
+
+/* ---------- Hero particles + cursor halo ----------
+   Layered above the photo + vignette but below the brand and idle copy.
+   `.hero-media` is z-index:-1 (sits behind the idle copy), so internal
+   children render in DOM order on top of the photo. The canvas is
+   pointer-events:none so the surface still bubbles pointermove to the
+   particle script and to button hover handlers. */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Fade out as the user scrolls past the hero so motes don't leak into
+     the about section. Driven by --hero-progress (0..1). */
+  opacity: calc(1 - var(--hero-progress, 0));
+  transition: opacity 220ms var(--easing-soft);
+  /* Soft additive feel — the canvas already uses `lighter` blending
+     internally; mix-blend-mode keeps the motes glowing without dimming
+     against the dark photo. */
+  mix-blend-mode: screen;
+}
+
+/* Cursor-tracked soft halo. The particle script publishes --mx/--my
+   on the .hero-media surface; this radial gradient follows it for an
+   "alive" hand-of-light feeling. The halo is intentionally large and
+   low-opacity so it reads as ambient warmth, not a spotlight. */
+.hero-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px 320px at var(--mx, 50%) var(--my, 38%),
+    rgba(200, 220, 255, 0.18) 0%,
+    rgba(148, 240, 211, 0.10) 28%,
+    transparent 70%
+  );
+  opacity: calc(1 - var(--hero-progress, 0));
+  transition:
+    background 220ms var(--easing-soft),
+    opacity   220ms var(--easing-soft);
+  mix-blend-mode: screen;
+}
+
+/* Reduced motion already hides the canvas at the JS level; also drop
+   the halo's mix-blend-mode for static, accessible rendering. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-particles { display: none; }
+  .hero-halo { mix-blend-mode: normal; opacity: 0; }
+}
+
+/* Display headline lines — break vertical stack with editorial leading. */
+.display-line {
+  display: block;
+}
+.display em {
+  font-style: italic;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'wght' 360;
+  color: var(--accent-2);
+}
+
+.idle-card {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.idle-stats {
+  display: flex;
+  gap: var(--space-7);
+  margin: var(--space-5) 0 var(--space-6);
+}
+.idle-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.idle-stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-variation-settings: 'opsz' 144, 'SOFT' 70, 'wght' 380;
+  color: var(--ink);
+}
+.idle-stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: rgba(243, 245, 251, 0.6);
+}
+.idle-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+  align-items: center;
+}
+.idle-affirmation {
+  margin-top: clamp(16px, 4vh, 40px);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--type-body-lg);
+  color: rgba(243, 245, 251, 0.65);
+  max-width: 42ch;
+  font-variation-settings: 'opsz' 32, 'SOFT' 100, 'wght' 320;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- IDLE: scroll hint anchor ---------- */
+
+.idle-scroll-hint {
+  position: absolute;
+  bottom: clamp(16px, 3vh, 32px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+  text-decoration: none;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(8px);
+  animation: scroll-hint-bob 2400ms ease-in-out infinite;
+  transition: color 200ms var(--easing-ui), border-color 200ms var(--easing-ui), background 200ms var(--easing-ui);
+}
+.idle-scroll-hint:hover {
+  color: var(--ink);
+  border-color: var(--stroke-2);
+  background: var(--surface-2);
+}
+@keyframes scroll-hint-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 6px); }
+}
+@media (max-width: 760px) {
+  /* On narrow screens the idle-card overlaps the centered scroll hint;
+     hide it — scrollbar + content are enough cue. */
+  .idle-scroll-hint { display: none; }
+}
+
+/* ---------- IDLE: About section ---------- */
+
+.idle-about {
+  padding: clamp(48px, 8vw, 96px) clamp(20px, 4vw, 56px) clamp(40px, 6vw, 80px);
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 6vw, 64px);
+}
+
+.about-header { max-width: 760px; }
+.about-title {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 0 0 var(--space-4);
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144, 'SOFT' 70, 'wght' 380;
+  text-wrap: balance;
+}
+.about-lede {
+  font-family: var(--font-body);
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+.about-lede--narrow { max-width: 52ch; margin-bottom: var(--space-5); }
+
+.about-block { display: flex; flex-direction: column; gap: var(--space-5); }
+.about-h {
+  font-family: var(--font-body);
+  margin: 0;
+  font-size: var(--type-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* ---------- About: How a session unfolds ---------- */
+
+.flow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.flow-item {
+  display: flex;
+  gap: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  transition:
+    background 240ms var(--easing-ui),
+    border-color 240ms var(--easing-ui),
+    transform 240ms var(--easing-ui),
+    box-shadow 240ms var(--easing-ui);
+}
+.flow-item:hover {
+  background: var(--surface-2);
+  border-color: var(--stroke-2);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+.flow-num {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 96, 'SOFT' 100, 'wght' 360;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--accent-2);
+  font-feature-settings: 'tnum';
+  line-height: 1;
+}
+.flow-item h4 {
+  font-family: var(--font-display);
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-h4);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variation-settings: 'opsz' 32, 'SOFT' 80, 'wght' 460;
+}
+.flow-item p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.flow-item p em { color: var(--ink); font-style: normal; font-weight: 500; }
+
+/* ---------- About: Feature grid ---------- */
+
+.feature-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.feature-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  transition: border-color 180ms var(--easing-ui), background 180ms var(--easing-ui);
+}
+.feature-grid li:hover {
+  background: var(--surface-2);
+  border-color: var(--stroke-2);
+}
+.feature-grid strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+.feature-grid span {
+  font-size: 12px;
+  color: var(--ink-mute);
+  line-height: 1.45;
+}
+
+/* ---------- About: Benefits ---------- */
+
+.benefit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.benefit-list li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-areas:
+    "icon title"
+    "icon body";
+  column-gap: 14px;
+  row-gap: 4px;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  transition:
+    background 240ms var(--easing-ui),
+    border-color 240ms var(--easing-ui),
+    transform 240ms var(--easing-ui),
+    box-shadow 240ms var(--easing-ui);
+}
+.benefit-list li:hover {
+  background: var(--surface-2);
+  border-color: var(--stroke-2);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+.benefit-list li:hover .benefit-mark {
+  color: var(--accent-2);
+  border-color: var(--stroke-2);
+}
+.benefit-mark {
+  grid-area: icon;
+  width: 36px; height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--accent);
+  border: 1px solid var(--stroke);
+}
+.benefit-list strong {
+  grid-area: title;
+  font-family: var(--font-display);
+  font-size: var(--type-h4);
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 32, 'SOFT' 80, 'wght' 460;
+}
+.benefit-list li > span:not(.benefit-mark) {
+  grid-area: body;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.benefit-list em { color: var(--ink); font-style: normal; }
+
+/* ---------- About: footer ---------- */
+
+.about-foot {
+  padding-top: 24px;
+  border-top: 1px solid var(--stroke);
+  text-align: center;
+}
+.about-foot p {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.about-foot span {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+/* ---------- Cinematic photo dividers ----------
+   Full-bleed photographic interludes between about blocks. Each one
+   breaks out of the .idle-about width (max 1080px) by using negative
+   margin to span the viewport. The image gets a slow parallax tied to
+   the IDLE scroll progress so the photo "breathes" against the copy. */
+
+.cinema-divider {
+  position: relative;
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+  height: clamp(280px, 56vh, 520px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;     /* clip the photo's negative inset overflow */
+  isolation: isolate;
+  margin-top: clamp(40px, 6vw, 80px);
+  margin-bottom: clamp(40px, 6vw, 80px);
+
+  /* The divider's own backdrop is a layered gradient using the page
+     palette (mint, lavender, mood-hue, midnight). The .cinema-photo on
+     top blends with it via `mix-blend-mode: luminosity` so the photo
+     contributes texture and the gradient contributes colour — the
+     dividers feel painted in the same gradient as the rest of the page. */
+  background:
+    radial-gradient(
+      42% 55% at 78% 28%,
+      rgba(200, 180, 242, 0.65) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 60% at 22% 78%,
+      rgba(148, 240, 211, 0.60) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      70% 80% at 50% 50%,
+      hsl(var(--mood-hue) calc(var(--mood-sat) * 0.9) 38% / 0.55) 0%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, var(--bg-near) 0%, var(--bg-deep) 100%);
+
+  /* Feather both top and bottom edges of the entire divider (photo +
+     overlay wash) so the divider dissolves into the page background
+     above and below. Top and bottom 14% fade out symmetrically. */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+          mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+/* The right-aligned variant flips the highlight blobs so adjacent
+   dividers don't look identical. */
+.cinema-divider--right {
+  background:
+    radial-gradient(
+      42% 55% at 22% 28%,
+      rgba(200, 180, 242, 0.65) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 60% at 78% 78%,
+      rgba(148, 240, 211, 0.60) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      70% 80% at 50% 50%,
+      hsl(var(--mood-hue) calc(var(--mood-sat) * 0.9) 38% / 0.55) 0%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, var(--bg-near) 0%, var(--bg-deep) 100%);
+}
+
+.cinema-photo {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  z-index: -2;
+  /* Drop saturation (the photo's hue is replaced anyway under
+     `luminosity`); contrast/brightness tune the luminance distribution
+     for a cleaner blend. */
+  filter: contrast(1.10) brightness(0.92);
+  /* The colour magic — photo provides texture (lightness) only, the
+     divider's gradient backdrop provides hue + saturation. */
+  mix-blend-mode: luminosity;
+  /* Parallax: photo translates with scroll progress for depth.
+     Independent `translate` + `scale` properties for clean composition. */
+  translate: 0 calc(var(--scroll-progress, 0) * 80px);
+  scale: 1.04;
+  transition: translate 360ms var(--easing-soft);
+  will-change: translate;
+}
+.cinema-divider::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Dark wash for the title-readability band in the center. The wash
+     itself softens to lower opacity at top/bottom so when combined with
+     the divider's mask it doesn't create a heavy band on either edge. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 8, 16, 0.30)  0%,
+      rgba(6, 8, 16, 0.55) 40%,
+      rgba(6, 8, 16, 0.55) 60%,
+      rgba(6, 8, 16, 0.30) 100%
+    ),
+    radial-gradient(
+      120% 80% at 50% 50%,
+      transparent 40%,
+      rgba(6, 8, 16, 0.45) 100%
+    );
+}
+.cinema-overlay {
+  text-align: center;
+  max-width: 720px;
+  padding: clamp(24px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cinema-overlay .title {
+  margin: 0;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+}
+.cinema-overlay .eyebrow {
+  margin: 0;
+  color: var(--accent-2);
+  letter-spacing: 0.32em;
+  font-size: 11px;
+  font-weight: 500;
+}
+.cinema-caption {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  color: rgba(243, 245, 251, 0.78);
+  max-width: 50ch;
+}
+.cinema-divider--right .cinema-overlay {
+  /* Shifts second divider's overlay to the right edge for visual rhythm. */
+  margin-left: auto;
+  margin-right: clamp(24px, 8vw, 120px);
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* ---------- About → CTA section ----------
+   Final calm pre-footer block: a single primary action against a muted
+   surface card. Centers the user attention back on "Begin". */
+
+.about-cta {
+  margin-top: clamp(56px, 8vw, 120px);
+  margin-bottom: clamp(40px, 6vw, 80px);
+  padding: clamp(48px, 8vw, 96px) clamp(28px, 5vw, 56px);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.02)
+    );
+  border: 1px solid var(--stroke);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.about-cta::before {
+  /* Subtle accent glow behind the CTA. */
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background:
+    radial-gradient(
+      40% 60% at 50% 100%,
+      color-mix(in oklab, var(--accent) 22%, transparent),
+      transparent 70%
+    );
+  pointer-events: none;
+}
+.about-cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 520px;
+  margin: 0 auto;
+}
+.about-cta-title {
+  font-family: var(--font-display);
+  font-size: var(--type-h2);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 96, 'SOFT' 80, 'wght' 400;
+  color: var(--ink);
+}
+.about-cta-lede {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  max-width: 38ch;
+}
+
+/* ---------- Scroll-driven hero fade ----------
+   As --hero-progress climbs from 0→1 across the first viewport, the hero
+   card subtly drifts up and softens, giving the sensation of "letting go"
+   while the About copy rises into focus. */
+
+.idle-card {
+  transition: opacity 200ms linear;
+  opacity: calc(1 - var(--hero-progress, 0) * 0.55);
+  translate: 0 calc(var(--hero-progress, 0) * -28px);
+}
+.idle-scroll-hint {
+  /* Fade the bobbing pill out as you start scrolling. */
+  opacity: calc(1 - var(--hero-progress, 0) * 1.6);
+}
+
+/* ---------- Scroll progress rail ----------
+   Lives inside .phase-idle so it disappears when the phase is hidden. */
+
+.scroll-rail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 3px;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.04);
+  z-index: 30;
+  pointer-events: none;
+  /* Fade in quickly as soon as the user starts scrolling. */
+  opacity: calc(var(--scroll-progress, 0) * 6);
+  transition: opacity 180ms linear;
+}
+.scroll-rail-fill {
+  display: block;
+  width: 100%;
+  height: calc(var(--scroll-progress, 0) * 100%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--accent) 70%, transparent) 40%,
+    var(--accent)
+  );
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 0 18px color-mix(in oklab, var(--accent) 50%, transparent);
+}
+
+/* ---------- Reveal-on-scroll entrance ----------
+   IntersectionObserver toggles .is-visible. Default state hides &
+   translates downward; visible state restores. Each list staggers via
+   :nth-child for a soft cascade. */
+
+.about-header,
+.about-block,
+.flow-item,
+.feature-grid li,
+.benefit-list li,
+.about-foot,
+.cinema-divider,
+.about-cta {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 800ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, translate;
+}
+.about-header.is-visible,
+.about-block.is-visible,
+.flow-item.is-visible,
+.feature-grid li.is-visible,
+.benefit-list li.is-visible,
+.about-foot.is-visible,
+.cinema-divider.is-visible,
+.about-cta.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Cinema dividers are full-bleed; they should NOT shift horizontally
+   when revealed (the parent's transform: translateX(-50%) does that).
+   Override translate to only animate the vertical fade-up. */
+.cinema-divider {
+  translate: 0 24px;
+}
+.cinema-divider.is-visible {
+  translate: 0 0;
+}
+
+/* Stagger within each list. */
+.flow-list .flow-item:nth-child(1) { transition-delay: 0ms;  }
+.flow-list .flow-item:nth-child(2) { transition-delay: 80ms; }
+.flow-list .flow-item:nth-child(3) { transition-delay: 160ms;}
+.flow-list .flow-item:nth-child(4) { transition-delay: 240ms;}
+
+.feature-grid li:nth-child(1) { transition-delay: 0ms;   }
+.feature-grid li:nth-child(2) { transition-delay: 40ms;  }
+.feature-grid li:nth-child(3) { transition-delay: 80ms;  }
+.feature-grid li:nth-child(4) { transition-delay: 120ms; }
+.feature-grid li:nth-child(5) { transition-delay: 160ms; }
+.feature-grid li:nth-child(6) { transition-delay: 200ms; }
+.feature-grid li:nth-child(7) { transition-delay: 240ms; }
+.feature-grid li:nth-child(8) { transition-delay: 280ms; }
+.feature-grid li:nth-child(n+9) { transition-delay: 320ms;}
+
+.benefit-list li:nth-child(1) { transition-delay: 0ms;   }
+.benefit-list li:nth-child(2) { transition-delay: 90ms;  }
+.benefit-list li:nth-child(3) { transition-delay: 180ms; }
+.benefit-list li:nth-child(4) { transition-delay: 270ms; }
+.benefit-list li:nth-child(5) { transition-delay: 360ms; }
+.benefit-list li:nth-child(6) { transition-delay: 450ms; }
+
+/* ---------- Reduced-motion safety ----------
+   Honour the user pref: no parallax, instant reveals, no rail bob. */
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb--1,
+  .ambient-orb--2,
+  .ambient-orb--3 {
+    translate: 0 0;
+    scale: 1;
+    --orb-hue-shift: 0deg;
+  }
+  .idle-card { opacity: 1; translate: 0 0; }
+  .idle-scroll-hint { animation: none; }
+  .hero-photo { animation: none; translate: 0 0; }
+  .cinema-photo { translate: 0 0; }
+  .about-header,
+  .about-block,
+  .flow-item,
+  .feature-grid li,
+  .benefit-list li,
+  .about-foot,
+  .cinema-divider,
+  .about-cta {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+/* ---------- Drawer (bonus) ---------- */
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 220ms var(--easing-ui);
+}
+.drawer-panel {
+  position: absolute;
+  top: 0; right: 0;
+  z-index: 2;
+  width: min(440px, 92vw);
+  height: 100%;
+  background: linear-gradient(180deg, #11151f, #080b13);
+  border-left: 1px solid var(--stroke);
+  box-shadow: -40px 0 80px -30px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 280ms var(--easing-soft);
+}
+.drawer.drawer--open .drawer-panel { transform: translateX(0); }
+.drawer.drawer--open .drawer-scrim { opacity: 1; }
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--stroke);
+}
+.drawer-header h3 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.drawer-list {
+  overflow-y: auto;
+  padding: 18px 20px 40px;
+  flex: 1;
+}
+.drawer-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+.drawer-pin {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-top: 6px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+.drawer-meta {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-mute);
+  margin: 0 0 6px;
+}
+.drawer-text {
+  margin: 0 0 6px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.drawer-coords {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.drawer-empty {
+  color: var(--ink-mute);
+  font-style: italic;
+}
+
+/* ---------- Themes ---------- */
+
+body[data-theme="midnight"] {
+  --bg-deep: #060810;
+  --bg-near: #0c111c;
+  --accent:  #94f0d3;
+  --ambient-orb-1: 200;
+  --ambient-orb-2: 280;
+  --ambient-orb-3: 160;
+}
+body[data-theme="dawn"] {
+  --bg-deep: #1a0e1d;
+  --bg-near: #2c1a2c;
+  --ink:        #fff5ec;
+  --ink-soft:   rgba(255, 245, 236, 0.78);
+  --ink-mute:   rgba(255, 245, 236, 0.55);
+  --ink-faint:  rgba(255, 245, 236, 0.32);
+  --accent:  #ffc59a;
+  --ambient-orb-1: 18;
+  --ambient-orb-2: 340;
+  --ambient-orb-3: 50;
+}
+body[data-theme="forest"] {
+  --bg-deep: #061310;
+  --bg-near: #0e2018;
+  --accent:  #a4f0bb;
+  --ambient-orb-1: 150;
+  --ambient-orb-2: 90;
+  --ambient-orb-3: 200;
+}
+body[data-theme="slate"] {
+  --bg-deep: #0d1117;
+  --bg-near: #161b24;
+  --ink:        #e8edf5;
+  --ink-soft:   rgba(232, 237, 245, 0.72);
+  --ink-mute:   rgba(232, 237, 245, 0.5);
+  --ink-faint:  rgba(232, 237, 245, 0.28);
+  --accent:  #d0d6e0;
+  --ambient-orb-1: 220;
+  --ambient-orb-2: 240;
+  --ambient-orb-3: 200;
+}
+
+/* ---------- Floating ambient orbs (idle screen ambience) ---------- */
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  /* Per-orb hue shift driven by --scroll-progress; falls back to 0deg. */
+  filter: blur(80px) hue-rotate(var(--orb-hue-shift, 0deg));
+  opacity: 0.45;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: orb-drift 28s ease-in-out infinite alternate;
+}
+.ambient-orb--1 {
+  width: 50vmax; height: 50vmax;
+  top: -10vmax; left: -10vmax;
+  background: hsl(var(--ambient-orb-1) 70% 40%);
+  /* Scroll-driven parallax (composes with orb-drift's transform). */
+  translate: calc(var(--scroll-progress, 0) * 4vw)
+             calc(var(--scroll-progress, 0) * -10vh);
+  scale: calc(1 + var(--scroll-progress, 0) * 0.18);
+  --orb-hue-shift: calc(var(--scroll-progress, 0) * 28deg);
+}
+.ambient-orb--2 {
+  width: 45vmax; height: 45vmax;
+  bottom: -15vmax; right: -10vmax;
+  background: hsl(var(--ambient-orb-2) 65% 35%);
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+  translate: calc(var(--scroll-progress, 0) * -6vw)
+             calc(var(--scroll-progress, 0) * 8vh);
+  scale: calc(1 + var(--scroll-progress, 0) * 0.25);
+  --orb-hue-shift: calc(var(--scroll-progress, 0) * -22deg);
+}
+.ambient-orb--3 {
+  width: 35vmax; height: 35vmax;
+  top: 30%; right: 20%;
+  background: hsl(var(--ambient-orb-3) 60% 35%);
+  opacity: 0.3;
+  animation-duration: 22s;
+  translate: calc(var(--scroll-progress, 0) * 8vw)
+             calc(var(--scroll-progress, 0) * -16vh);
+  scale: calc(1 - var(--scroll-progress, 0) * 0.18);
+  --orb-hue-shift: calc(var(--scroll-progress, 0) * 14deg);
+}
+@keyframes orb-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6vmax, -4vmax, 0) scale(1.08); }
+  100% { transform: translate3d(-4vmax, 5vmax, 0) scale(0.96); }
+}
+
+/* ---------- Buttons: ghost danger variant ---------- */
+
+.ghost-danger { color: var(--danger); border-color: rgba(255, 128, 136, 0.3); }
+.ghost-danger:hover { background: rgba(255, 128, 136, 0.08); border-color: rgba(255, 128, 136, 0.5); }
+
+/* ---------- Settings drawer ---------- */
+
+.settings-panel { width: min(480px, 96vw); }
+.settings-list {
+  padding: 14px 22px 60px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.setting-group h4 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-mute);
+  font-weight: 600;
+}
+.setting-group--toggles { gap: 0; }
+
+.theme-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.swatch-button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.swatch-button.is-active {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.swatch {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.swatch-label { font-size: 11px; letter-spacing: 0.06em; }
+
+.preset-row {
+  display: grid;
+  gap: 8px;
+}
+.preset-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 16px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.preset-button strong { font-size: 14px; color: var(--ink); }
+.preset-button em { font-style: normal; font-size: 12px; color: var(--ink-mute); }
+.preset-button.is-active { border-color: var(--accent); background: var(--surface-2); }
+
+.cycle-row { display: flex; gap: 8px; }
+.chip {
+  min-width: 44px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.chip.is-active { border-color: var(--accent); color: var(--ink); background: var(--surface-2); }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--stroke);
+  cursor: pointer;
+}
+.toggle-row:last-of-type { border-bottom: 0; }
+.toggle-row strong { display: block; font-weight: 500; color: var(--ink); }
+.toggle-row em { display: block; font-style: normal; font-size: 12px; color: var(--ink-mute); }
+.toggle-row input[type="checkbox"] {
+  appearance: none;
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  position: relative;
+  cursor: pointer;
+  transition: background 200ms var(--easing-ui);
+  flex: 0 0 auto;
+}
+.toggle-row input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--ink-mute);
+  transition: transform 200ms var(--easing-ui), background 200ms var(--easing-ui);
+}
+.toggle-row input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle-row input[type="checkbox"]:checked::before {
+  transform: translateX(18px);
+  background: #0a0d14;
+}
+
+.settings-actions { display: flex; flex-direction: column; gap: 10px; }
+.settings-account {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.settings-account strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- Drawer tags / past entries enrichments ---------- */
+
+.drawer-tags { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.drawer-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+/* ---------- Idle preset hint ---------- */
+
+.idle-preset {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ink-mute);
+  letter-spacing: 0.01em;
+}
+.idle-preset strong { color: var(--ink-soft); font-weight: 500; }
+
+/* ---------- Open-settings button (icon + label) ---------- */
+
+#open-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Floating "Home" / cancel-session button ---------- */
+
+.back-home {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  transition:
+    transform 180ms var(--easing-ui),
+    background 180ms var(--easing-ui),
+    border-color 180ms var(--easing-ui),
+    color 180ms var(--easing-ui),
+    opacity 200ms var(--easing-ui);
+}
+.back-home:hover {
+  background: var(--surface-2);
+  border-color: var(--stroke-2);
+  color: var(--ink);
+  transform: translateX(-2px);
+}
+.back-home svg { display: block; }
+
+/* Only show during the in-session phases. IDLE and SUMMARY hide it. */
+body[data-phase="BREATHING"]    .back-home,
+body[data-phase="MOOD_CAPTURE"] .back-home,
+body[data-phase="JOURNAL"]      .back-home {
+  display: inline-flex;
+  animation: back-home-in 280ms var(--easing-soft) both;
+}
+@keyframes back-home-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- Print frame is screen-hidden ---------- */
+
+.print-frame {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .phase { animation: none; }
+  .ambient { transition: none; }
+}

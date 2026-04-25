@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0d1117" />
+    <title>Stillpoint — A Wellness Session</title>
+    <meta
+      name="description"
+      content="A sequenced multi-phase wellness session: parametric breathing, valence-arousal mood capture, journal, and 7-day retrospective."
+    />
+    <!-- Type stack: Fraunces (variable serif display) + Inter (variable sans).
+         Preconnect for faster first paint of the hero copy. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..700,0..100&family=Inter:wght@300;400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./styles/main.css?v=19" />
+    <link rel="stylesheet" href="./styles/phases.css?v=19" />
+    <link rel="stylesheet" href="./styles/print.css?v=19" media="print" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='22' fill='%2390e0c2'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body data-phase="IDLE" data-theme="midnight">
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient-orb ambient-orb--1"></span>
+      <span class="ambient-orb ambient-orb--2"></span>
+      <span class="ambient-orb ambient-orb--3"></span>
+    </div>
+
+    <button id="back-home" class="back-home" type="button" aria-label="Cancel session and return to home">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <main id="stage" class="stage" aria-live="polite">
+      <!-- LOGIN -->
+      <section class="phase phase-login" data-phase-view="LOGIN" hidden>
+        <!-- Cinematic photo backdrop. Different photo than IDLE so the
+             user has a sense of arriving somewhere new on first sign-in. -->
+        <div class="hero-media login-media" aria-hidden="true">
+          <img
+            class="hero-photo"
+            src="https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=2400&q=80&fm=webp&auto=format&fit=crop"
+            srcset="
+              https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+              https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+              https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=2400&q=82&fm=webp&auto=format&fit=crop 2400w"
+            sizes="100vw"
+            alt=""
+            loading="eager"
+            decoding="async"
+          />
+          <div class="hero-vignette"></div>
+          <div class="hero-halo" aria-hidden="true"></div>
+          <canvas
+            class="hero-particles"
+            id="hero-particles-login"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+
+        <div class="login-card">
+          <header class="brand brand--center">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">Stillpoint</span>
+          </header>
+          <p class="eyebrow">Welcome</p>
+          <h1 class="title login-title">A small ritual,<br /><em>before</em> we begin.</h1>
+          <p class="lede">
+            Tell me what to call you, or continue as a guest. Either way,
+            nothing leaves your device.
+          </p>
+          <form id="login-form" class="login-form" autocomplete="off" novalidate>
+            <label class="login-field">
+              <span>Display name <em>(optional)</em></span>
+              <input
+                id="login-name"
+                type="text"
+                inputmode="text"
+                maxlength="40"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g. Alex"
+              />
+            </label>
+            <div class="login-actions">
+              <button type="submit" class="primary">Continue</button>
+              <button id="login-skip" type="button" class="ghost">
+                Skip — continue as guest
+              </button>
+            </div>
+            <p class="login-foot">
+              No account, no email. This is a private, local-only journal.
+            </p>
+          </form>
+        </div>
+      </section>
+
+      <!-- IDLE -->
+      <section class="phase phase-idle" data-phase-view="IDLE" hidden>
+        <!-- Scroll progress rail (driven by --scroll-progress) -->
+        <div class="scroll-rail" aria-hidden="true">
+          <span class="scroll-rail-fill"></span>
+        </div>
+        <!-- Hero (above the fold) -->
+        <div class="idle-viewport">
+          <!-- Cinematic full-bleed photo. Slow Ken Burns zoom in CSS; a
+               vignette overlay protects readability of the headline. -->
+          <div class="hero-media" aria-hidden="true">
+            <img
+              class="hero-photo"
+              src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2560&q=80&fm=webp&auto=format&fit=crop"
+              srcset="
+                https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+                https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+                https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2560&q=82&fm=webp&auto=format&fit=crop 2560w"
+              sizes="100vw"
+              alt=""
+              loading="eager"
+              decoding="async"
+            />
+            <div class="hero-vignette"></div>
+            <!-- Cursor-tracked soft halo (CSS reads --mx/--my set by
+                 heroParticles.js for the same surface) — adds an alive,
+                 hand-of-light feeling as you move the mouse. -->
+            <div class="hero-halo" aria-hidden="true"></div>
+            <!-- Canvas-driven drifting motes — the eye-soothing layer. -->
+            <canvas
+              class="hero-particles"
+              id="hero-particles-idle"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+
+          <header class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">Stillpoint</span>
+          </header>
+          <div class="idle-card">
+            <p class="eyebrow">A four-minute practice</p>
+            <h1 class="display">
+              <span class="display-line">Decompress.</span>
+              <span class="display-line"><em>Locate</em> yourself.</span>
+              <span class="display-line">Reflect.</span>
+            </h1>
+            <p class="lede">
+              A short, evidence-grounded ritual. Paced breathing, a moment of
+              self-location on the valence–arousal field, and a brief
+              reflection. Your week traces itself.
+            </p>
+            <div class="idle-stats" id="idle-stats" aria-live="polite"></div>
+            <div class="idle-actions">
+              <button id="begin-session" class="primary" type="button">
+                Begin session
+              </button>
+              <button id="quick-session" class="ghost" type="button">
+                Quick check-in
+              </button>
+              <button
+                id="open-drawer"
+                class="ghost"
+                type="button"
+                aria-haspopup="dialog"
+              >
+                Past entries
+              </button>
+              <button
+                id="open-settings"
+                class="ghost"
+                type="button"
+                aria-haspopup="dialog"
+                aria-label="Open settings"
+                title="Settings"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span>Settings</span>
+              </button>
+            </div>
+            <p class="idle-preset" id="idle-preset" aria-live="polite"></p>
+            <p class="idle-affirmation" id="idle-affirmation"></p>
+          </div>
+          <a href="#about-section" class="idle-scroll-hint" aria-label="Scroll for more about Stillpoint">
+            <span>About this practice</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Below the fold: about the practice -->
+        <article class="idle-about" id="about-section">
+          <header class="about-header">
+            <p class="eyebrow">About this practice</p>
+            <h2 class="about-title">A small, complete protocol.</h2>
+            <p class="about-lede">
+              Four phases. Four minutes. A short, evidence-grounded ritual you can run between meetings,
+              before sleep, or whenever you've lost the thread of your own attention.
+            </p>
+          </header>
+
+          <!-- Cinematic divider 1: scene-setter for the practice. -->
+          <aside class="cinema-divider" aria-hidden="true">
+            <img
+              class="cinema-photo"
+              src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2400&q=80&fm=webp&auto=format&fit=crop"
+              srcset="
+                https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+                https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+                https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2400&q=82&fm=webp&auto=format&fit=crop 2400w"
+              sizes="100vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cinema-overlay">
+              <p class="eyebrow">The practice</p>
+              <h3 class="title">Find the path through.</h3>
+              <p class="cinema-caption">A short, repeatable sequence — the same four steps every time.</p>
+            </div>
+          </aside>
+
+          <section class="about-block">
+            <h3 class="about-h">How a session unfolds</h3>
+            <ol class="flow-list">
+              <li class="flow-item">
+                <span class="flow-num">01</span>
+                <div>
+                  <h4>Breathe</h4>
+                  <p>Follow the meditator silhouette. Airflow particles draw <em>inward</em> on inhale and <em>outward</em> on exhale. Pace is governed by your chosen pattern — Calming (4-2-6), Box (4-4-4-4), 4-7-8, or Energize.</p>
+                </div>
+              </li>
+              <li class="flow-item">
+                <span class="flow-num">02</span>
+                <div>
+                  <h4>Locate yourself</h4>
+                  <p>Drag a marker onto a 2-D grid of <strong>valence</strong> (unpleasant ↔ pleasant) and <strong>arousal</strong> (sleepy ↔ tense). The ambient colour field shifts continuously as you move — a deliberate cue that emotion is dimensional, not binary.</p>
+                </div>
+              </li>
+              <li class="flow-item">
+                <span class="flow-num">03</span>
+                <div>
+                  <h4>Reflect</h4>
+                  <p>One textarea, soft 280-character target. Tag the moment with optional context — "after work", "with people", "tired" — to surface patterns later.</p>
+                </div>
+              </li>
+              <li class="flow-item">
+                <span class="flow-num">04</span>
+                <div>
+                  <h4>Retrospect</h4>
+                  <p>Your week appears as a scatter plot with a connecting trajectory line — the literal shape of your emotional drift. Insights and a 28-day heatmap surface dominant quadrants and movement velocity.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- Cinematic divider 2: between practice and toolkit. -->
+          <aside class="cinema-divider cinema-divider--right" aria-hidden="true">
+            <img
+              class="cinema-photo"
+              src="https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=2400&q=80&fm=webp&auto=format&fit=crop"
+              srcset="
+                https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+                https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+                https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=2400&q=82&fm=webp&auto=format&fit=crop 2400w"
+              sizes="100vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cinema-overlay">
+              <p class="eyebrow">The toolkit</p>
+              <h3 class="title">Sixteen quiet affordances.</h3>
+              <p class="cinema-caption">Everything you need, nothing you don't. Every detail tunable.</p>
+            </div>
+          </aside>
+
+          <section class="about-block">
+            <h3 class="about-h">What's in the box</h3>
+            <ul class="feature-grid">
+              <li><strong>Four breath patterns</strong><span>Calming · Box · 4-7-8 · Energize</span></li>
+              <li><strong>Configurable cycles</strong><span>2 · 4 · 6 · 8 — change at any time</span></li>
+              <li><strong>Reactive HSL colour field</strong><span>Smooth interpolation across the V-A plane</span></li>
+              <li><strong>Mood tags</strong><span>10 contextual chips, multi-select</span></li>
+              <li><strong>Glowing marker</strong><span>Live HSL feedback as you drag</span></li>
+              <li><strong>Insights</strong><span>Avg V/A · dominant quadrant · velocity</span></li>
+              <li><strong>28-day heatmap</strong><span>Calendar shaded by daily mood average</span></li>
+              <li><strong>Drift trajectory</strong><span>Connected scatter over the past week</span></li>
+              <li><strong>Journal drawer</strong><span>Every past reflection at a glance</span></li>
+              <li><strong>Audio chimes</strong><span>Soft sine bells per breath transition</span></li>
+              <li><strong>Haptics</strong><span>Subtle vibration on supporting devices</span></li>
+              <li><strong>Themes</strong><span>Midnight · Dawn · Forest · Slate</span></li>
+              <li><strong>Print summary</strong><span>Paper-friendly weekly retrospective</span></li>
+              <li><strong>JSON export</strong><span>Your data, in a single file, on your terms</span></li>
+              <li><strong>Reduced-motion safe</strong><span>Honours your accessibility preference</span></li>
+              <li><strong>Local-only</strong><span>No accounts, no telemetry, no cloud</span></li>
+            </ul>
+          </section>
+
+          <!-- Cinematic divider 3: pivot to the science section. -->
+          <aside class="cinema-divider" aria-hidden="true">
+            <img
+              class="cinema-photo"
+              src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2400&q=80&fm=webp&auto=format&fit=crop"
+              srcset="
+                https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+                https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+                https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2400&q=82&fm=webp&auto=format&fit=crop 2400w"
+              sizes="100vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cinema-overlay">
+              <p class="eyebrow">The evidence</p>
+              <h3 class="title">A few minutes a day is enough.</h3>
+              <p class="cinema-caption">Decades of physiology behind one quietly executable practice.</p>
+            </div>
+          </aside>
+
+          <section class="about-block">
+            <h3 class="about-h">Why track your breath?</h3>
+            <p class="about-lede about-lede--narrow">
+              Slow, paced breathing is one of the few self-administered practices with broad empirical
+              support across stress, mood, sleep, and attention. A few minutes a day is enough to feel.
+            </p>
+            <ul class="benefit-list">
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </span>
+                <strong>Heart rate variability ↑</strong>
+                <span>Breathing at ~5–6 breaths per minute is robustly associated with higher HRV and stronger parasympathetic tone — a marker of physiological resilience.</span>
+              </li>
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a4 4 0 0 0-4 4v3a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 8 0 4 4 0 0 0 4-4 4 4 0 0 0-4-4V6a4 4 0 0 0-4-4z"/>
+                  </svg>
+                </span>
+                <strong>Cortisol ↓</strong>
+                <span>Diaphragmatic breathing reduces salivary cortisol after as little as ten minutes — measurable on the same day, not just over weeks.</span>
+              </li>
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                  </svg>
+                </span>
+                <strong>Anxiety ↓ , attention ↑</strong>
+                <span>Extended-exhale breathing engages the vagal brake, reducing self-reported anxiety and improving sustained-attention task performance in randomised trials.</span>
+              </li>
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                  </svg>
+                </span>
+                <strong>Sleep onset ↓</strong>
+                <span>The 4-7-8 pattern in particular is widely studied as a sleep-onset aid. It works because it caps your respiratory rate and quiets sympathetic drive.</span>
+              </li>
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h4l3-9 4 18 3-9h4"/>
+                  </svg>
+                </span>
+                <strong>Emotion regulation</strong>
+                <span>Naming and locating an emotion (the V-A grid step) reduces amygdala reactivity. The act of placing a feeling on a map quietens it.</span>
+              </li>
+              <li>
+                <span class="benefit-mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                </span>
+                <strong>The pattern is the point</strong>
+                <span>Single sessions help. Repeated sessions <em>visualised over time</em> help more. The retrospective view is what turns "I'm fine" into "actually, I drift toward Tense Distress on Mondays".</span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Closing CTA — calm, single primary action. -->
+          <section class="about-cta">
+            <div class="about-cta-inner">
+              <p class="eyebrow">Begin</p>
+              <h3 class="about-cta-title">Four minutes. Now.</h3>
+              <p class="about-cta-lede">
+                The session is local-only. Nothing leaves this device.
+              </p>
+              <button id="begin-session-cta" class="primary" type="button">
+                Begin session
+              </button>
+            </div>
+          </section>
+
+          <footer class="about-foot">
+            <p>Stillpoint is local-only. Nothing leaves this device. <span>Built as a single-page ES module application — no backend, no telemetry, no accounts.</span></p>
+          </footer>
+        </article>
+      </section>
+
+      <!-- BREATHING -->
+      <section class="phase phase-breathing" data-phase-view="BREATHING" hidden>
+        <!-- Cinematic backdrop — same photo as IDLE so the user feels
+             they've stayed in the same world, but the breath-specific
+             vignette darkens it heavily so the bubble stays the focus. -->
+        <div class="hero-media breath-media" aria-hidden="true">
+          <img
+            class="hero-photo"
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2400&q=80&fm=webp&auto=format&fit=crop"
+            srcset="
+              https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1280&q=78&fm=webp&auto=format&fit=crop 1280w,
+              https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80&fm=webp&auto=format&fit=crop 1920w,
+              https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2400&q=82&fm=webp&auto=format&fit=crop 2400w"
+            sizes="100vw"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="hero-vignette breath-vignette"></div>
+          <div class="hero-halo" aria-hidden="true"></div>
+          <canvas
+            class="hero-particles"
+            id="hero-particles-breath"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+
+        <!-- Readout sits ABOVE the bubble in the flex column so the bubble
+             can scale up on inhale without overlapping any text. -->
+        <div class="breath-readout">
+          <p class="breath-cue" id="breath-cue">Prepare</p>
+          <p class="breath-sub" id="breath-sub">Settle your shoulders</p>
+          <div
+            class="breath-progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="breath-progress"
+          >
+            <span></span>
+          </div>
+          <p class="breath-cycle" id="breath-cycle"></p>
+        </div>
+
+        <div class="breath-stage" data-breath-phase="prepare">
+          <svg
+            class="breath-svg"
+            viewBox="-100 -100 200 200"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="breath-grad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="hsl(170 70% 70%)" />
+                <stop offset="55%" stop-color="hsl(190 60% 50%)" />
+                <stop offset="100%" stop-color="hsl(220 50% 30%)" />
+              </radialGradient>
+              <!-- Soft outer glow. Defined as an SVG <filter> (not CSS
+                   `filter: drop-shadow`) so we can declare an explicit,
+                   generous filter region — the default ~110% region clips
+                   a wide blur at a square edge around the circle. -->
+              <filter
+                id="breath-glow"
+                x="-75%" y="-75%" width="250%" height="250%"
+                filterUnits="objectBoundingBox"
+              >
+                <feDropShadow
+                  dx="0" dy="0" stdDeviation="6"
+                  flood-color="rgb(140, 220, 220)"
+                  flood-opacity="0.5"
+                />
+              </filter>
+            </defs>
+
+            <!-- A single breathing bubble. Scales up on inhale and down on
+                 exhale using the data-breath-phase attribute on the stage. -->
+            <circle
+              class="breath-bubble"
+              cx="0" cy="0" r="60"
+              filter="url(#breath-glow)"
+            />
+          </svg>
+        </div>
+
+        <!-- Actions sit BELOW the bubble in the flex column. -->
+        <div class="breath-actions">
+          <button id="breath-skip" class="ghost ghost-sm" type="button">
+            Skip to mood capture
+          </button>
+        </div>
+      </section>
+
+      <!-- MOOD CAPTURE -->
+      <section class="phase phase-mood" data-phase-view="MOOD_CAPTURE" hidden>
+        <header class="phase-header">
+          <p class="eyebrow">Phase 02 · Locate</p>
+          <h2 class="title">Where are you, right now?</h2>
+          <p class="lede">
+            Drag the marker. Horizontal is pleasantness. Vertical is activation.
+          </p>
+        </header>
+
+        <div class="mood-wrap">
+          <div
+            id="mood-grid"
+            class="mood-grid"
+            role="application"
+            aria-label="Valence and arousal selector"
+            tabindex="0"
+          >
+            <div class="mood-axes" aria-hidden="true">
+              <span class="axis axis-y top">Tense</span>
+              <span class="axis axis-y bottom">Sleepy</span>
+              <span class="axis axis-x left">Unpleasant</span>
+              <span class="axis axis-x right">Pleasant</span>
+              <span class="axis-line axis-line--h"></span>
+              <span class="axis-line axis-line--v"></span>
+            </div>
+            <div class="mood-quadrants" aria-hidden="true">
+              <span class="quad quad-tl">Tense<br />Distress</span>
+              <span class="quad quad-tr">Energetic<br />Joy</span>
+              <span class="quad quad-bl">Quiet<br />Melancholy</span>
+              <span class="quad quad-br">Serene<br />Calm</span>
+            </div>
+            <button
+              id="mood-marker"
+              class="mood-marker"
+              type="button"
+              aria-label="Mood marker. Use arrow keys to move."
+            >
+              <span class="mood-marker-dot"></span>
+              <span class="mood-marker-ring"></span>
+            </button>
+          </div>
+
+          <aside class="mood-readout" aria-live="polite">
+            <p class="mood-quadrant-label" id="mood-quadrant">Centered</p>
+            <dl class="mood-coords">
+              <div>
+                <dt>Valence</dt>
+                <dd id="mood-valence">0.00</dd>
+              </div>
+              <div>
+                <dt>Arousal</dt>
+                <dd id="mood-arousal">0.00</dd>
+              </div>
+            </dl>
+            <div class="mood-tags-block">
+              <p class="mood-tags-label">Context (optional)</p>
+              <div id="mood-tags" class="mood-tags" role="group" aria-label="Mood context tags"></div>
+            </div>
+            <button id="mood-confirm" class="primary" type="button">
+              Confirm placement
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section class="phase phase-journal" data-phase-view="JOURNAL" hidden>
+        <header class="phase-header">
+          <p class="eyebrow">Phase 03 · Reflect</p>
+          <h2 class="title" id="journal-prompt">A few words.</h2>
+          <p class="lede">
+            What is asking to be acknowledged? No edits, no audience.
+          </p>
+        </header>
+        <div class="journal-card">
+          <textarea
+            id="journal-text"
+            class="journal-text"
+            maxlength="600"
+            rows="8"
+            placeholder="Three words. A sentence. A fragment."
+            aria-label="Journal entry"
+          ></textarea>
+          <div class="journal-meta">
+            <span id="journal-counter" class="counter">0 / 280</span>
+            <button id="journal-complete" class="primary" type="button">
+              Complete reflection
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section class="phase phase-summary" data-phase-view="SUMMARY" hidden>
+        <header class="phase-header">
+          <p class="eyebrow">Phase 04 · Retrospective</p>
+          <h2 class="title">Your week, traced.</h2>
+          <p class="lede" id="summary-affirmation"></p>
+        </header>
+
+        <div class="summary-grid">
+          <div class="summary-main">
+            <div class="summary-plot-card">
+              <div class="summary-plot-header">
+                <h3>7-day drift</h3>
+                <p>Each point is a session. The line is your trajectory.</p>
+              </div>
+              <div id="scatter-host" class="scatter-host" aria-label="Seven day mood scatter plot"></div>
+            </div>
+
+            <div class="insights-card" id="insights-card">
+              <div class="summary-plot-header">
+                <h3>Insights</h3>
+                <p>Patterns from the last seven days.</p>
+              </div>
+              <div class="insights-grid" id="insights-grid"></div>
+            </div>
+
+            <div class="heatmap-card" id="heatmap-card">
+              <div class="summary-plot-header">
+                <h3>28-day heatmap</h3>
+                <p>Each cell is a day, coloured by the day's average mood.</p>
+              </div>
+              <div id="heatmap-host" class="heatmap-host"></div>
+            </div>
+          </div>
+
+          <div class="summary-side">
+            <div class="streak-card">
+              <p class="eyebrow">Streak</p>
+              <p class="streak-number" id="streak-number">0</p>
+              <p class="streak-label" id="streak-label">days</p>
+            </div>
+            <div class="affirmation-card">
+              <p class="eyebrow">Today's affirmation</p>
+              <p id="streak-affirmation">—</p>
+            </div>
+            <div class="summary-actions">
+              <button id="summary-print" class="ghost" type="button">
+                Print weekly summary
+              </button>
+              <button id="summary-drawer" class="ghost" type="button">
+                Open journal drawer
+              </button>
+              <button id="summary-settings" class="ghost" type="button">
+                Settings
+              </button>
+              <button id="summary-end" class="primary" type="button">
+                Finish
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Journal drawer (bonus) -->
+    <aside
+      id="drawer"
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      hidden
+    >
+      <button class="drawer-scrim" id="drawer-scrim" aria-label="Dismiss drawer" type="button"></button>
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <h3 id="drawer-title">Past reflections</h3>
+          <button id="drawer-close" class="icon-button" aria-label="Close drawer" type="button">×</button>
+        </header>
+        <div id="drawer-list" class="drawer-list"></div>
+      </div>
+    </aside>
+
+    <!-- Settings drawer -->
+    <aside
+      id="settings-drawer"
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      hidden
+    >
+      <button class="drawer-scrim" id="settings-scrim" aria-label="Dismiss settings" type="button"></button>
+      <div class="drawer-panel settings-panel">
+        <header class="drawer-header">
+          <h3 id="settings-title">Settings</h3>
+          <button id="settings-close" class="icon-button" aria-label="Close settings" type="button">×</button>
+        </header>
+        <div class="settings-list">
+          <section class="setting-group">
+            <h4>Theme</h4>
+            <div class="theme-row" id="theme-row" role="radiogroup" aria-label="Theme"></div>
+          </section>
+
+          <section class="setting-group">
+            <h4>Breath pattern</h4>
+            <div class="preset-row" id="preset-row" role="radiogroup" aria-label="Breath pattern"></div>
+          </section>
+
+          <section class="setting-group">
+            <h4>Cycles</h4>
+            <div class="cycle-row" id="cycle-row" role="radiogroup" aria-label="Cycle count"></div>
+          </section>
+
+          <section class="setting-group setting-group--toggles">
+            <label class="toggle-row">
+              <span>
+                <strong>Audio chimes</strong>
+                <em>Soft tones at each phase transition</em>
+              </span>
+              <input type="checkbox" id="setting-sound" />
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>Haptics</strong>
+                <em>Vibrate on supporting devices</em>
+              </span>
+              <input type="checkbox" id="setting-haptics" />
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>Insights panel</strong>
+                <em>Show analytics on the summary screen</em>
+              </span>
+              <input type="checkbox" id="setting-insights" />
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>28-day heatmap</strong>
+                <em>Show calendar heatmap on the summary screen</em>
+              </span>
+              <input type="checkbox" id="setting-heatmap" />
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <h4>Account</h4>
+            <p class="settings-account" id="settings-account-line">—</p>
+            <div class="settings-actions">
+              <button id="settings-signout" class="ghost" type="button">Sign out</button>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h4>Data</h4>
+            <div class="settings-actions">
+              <button id="settings-export" class="ghost" type="button">Export sessions (JSON)</button>
+              <button id="settings-reset-data" class="ghost ghost-danger" type="button">Erase all data…</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Print-only summary frame -->
+    <section id="print-frame" class="print-frame" aria-hidden="true">
+      <h1>Stillpoint — Weekly Summary</h1>
+      <p id="print-date"></p>
+      <div id="print-body"></div>
+    </section>
+
+    <!-- Friendly notice if loaded over file:// (modules fail there) -->
+    <script>
+      (function () {
+        if (location.protocol === 'file:') {
+          document.documentElement.innerHTML =
+            '<head><meta charset="utf-8"><title>Use the local server</title>' +
+            '<style>body{margin:0;background:#0c111c;color:#f3f5fb;font:16px/1.55 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:32px}' +
+            '.box{max-width:560px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,128,136,0.4);border-radius:18px;padding:28px 32px}' +
+            'h1{font-size:22px;margin:0 0 12px}code{background:#000;padding:2px 8px;border-radius:6px;font-size:13px}' +
+            'p{color:rgba(243,245,251,0.78);margin:8px 0}ol{color:rgba(243,245,251,0.78);margin:14px 0;padding-left:22px}li{margin:4px 0}</style></head>' +
+            '<body><div class="box"><h1>Open via the local server</h1>' +
+            '<p>You opened this file directly via <code>file://</code>. Browsers block ES modules on that protocol, so the app cannot start.</p>' +
+            '<p>Run the static server and visit it instead:</p>' +
+            '<ol><li><code>powershell -ExecutionPolicy Bypass -File .\\serve.ps1</code> (in the project folder)</li>' +
+            '<li>Open <code>http://localhost:8765</code></li></ol></div></body>';
+        }
+      })();
+    </script>
+    <script type="module" src="./src/main.js?v=16"></script>
+  </body>
+</html>
